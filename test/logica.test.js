@@ -877,4 +877,16 @@ describe('Pruebas unitarias de la capa de lógica', () => {
     expect((await datos.buscarPorEmail('luis@example.com')).email).toBe('Luis@Example.com');
     await expect(logica.registrarUsuario('luis@example.com', '123456')).rejects.toThrow('El usuario ya existe');
   });
+
+  test('77. #33: Con Google, un correo con mayúsculas se vincula a la cuenta que ya existe y no crea otra', async () => {
+    const { usuario } = await crearSesion('marta@gmail.com');
+    const { usuario: conGoogle, actual } = await entrarConGoogle('  Marta@Gmail.COM ', { googleId: 'g-marta' });
+    expect(conGoogle.id).toBe(usuario.id);
+    expect(actual.email).toBe('marta@gmail.com');
+
+    // Una cuenta nueva de Google también se guarda normalizada
+    const { usuario: nuevo } = await entrarConGoogle('Nuevo.Usuario@Gmail.com', { googleId: 'g-nuevo' });
+    expect(nuevo.email).toBe('nuevo.usuario@gmail.com');
+    expect(await logica.listarUsuarios()).toHaveLength(2);
+  });
 });
